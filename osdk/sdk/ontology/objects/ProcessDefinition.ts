@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PcfCategory } from './PcfCategory.js';
 import type { CitationRecord } from './CitationRecord.js';
+import type { VendorMapping } from './VendorMapping.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +19,7 @@ import type {
 
 export namespace ProcessDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'description'
     | 'egressPermitted'
@@ -25,18 +27,28 @@ export namespace ProcessDefinition {
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'lastModifiedAt'
     | 'level'
+    | 'ontologyVerificationState'
     | 'processCode'
     | 'processName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly citations: CitationRecord.ObjectSet;
-    readonly parentCategory: $SingleLinkAccessor<PcfCategory>;
+    readonly mappedProcess: $SingleLinkAccessor<VendorMapping>;
+    readonly processDefinitions: PcfCategory.ObjectSet;
+    readonly supportedProcess: $SingleLinkAccessor<CitationRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +94,21 @@ export namespace ProcessDefinition {
     /**
      *   property status: active
      *
+     *   display name: 'LastModifiedAt'
+     */
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Level'
      */
     readonly level: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,6 +121,12 @@ export namespace ProcessDefinition {
      *   display name: 'ProcessName'
      */
     readonly processName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +169,7 @@ export interface ProcessDefinition extends $ObjectTypeDefinition {
     strictProps: ProcessDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProcessDefinition';
-    description: 'A detailed process description at L3–L5, linked to its parent category and supporting citations.';
+    description: 'A leaf-level process entry within the PCF, describing a specific business process at a given level.';
     displayName: 'Process Definition';
     icon: {
       type: 'blueprint';
@@ -148,19 +178,26 @@ export interface ProcessDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      citations: $ObjectMetadata.Link<CitationRecord, true>;
-      parentCategory: $ObjectMetadata.Link<PcfCategory, false>;
+      mappedProcess: $ObjectMetadata.Link<VendorMapping, false>;
+      processDefinitions: $ObjectMetadata.Link<PcfCategory, true>;
+      supportedProcess: $ObjectMetadata.Link<CitationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +243,21 @@ export interface ProcessDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastModifiedAt'
+       */
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Level'
        */
       level: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +270,12 @@ export interface ProcessDefinition extends $ObjectTypeDefinition {
        *   display name: 'ProcessName'
        */
       processName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

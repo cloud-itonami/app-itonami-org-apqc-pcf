@@ -3,7 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProcessDefinition } from './ProcessDefinition.js';
 import type { CatalogVersion } from './CatalogVersion.js';
-import type { VendorMapping } from './VendorMapping.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +20,7 @@ import type {
 
 export namespace PcfCategory {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'categoryCode'
     | 'categoryName'
     | 'createdAt'
@@ -29,16 +31,25 @@ export namespace PcfCategory {
     | 'isActive'
     | 'lastModifiedAt'
     | 'level'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogVersion: $SingleLinkAccessor<CatalogVersion>;
-    readonly processDefinitions: ProcessDefinition.ObjectSet;
-    readonly vendorMappings: $SingleLinkAccessor<VendorMapping>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly containingVersion: $SingleLinkAccessor<CatalogVersion>;
+    readonly parentCategory: $SingleLinkAccessor<ProcessDefinition>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +113,18 @@ export namespace PcfCategory {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -141,7 +164,7 @@ export interface PcfCategory extends $ObjectTypeDefinition {
     strictProps: PcfCategory.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PcfCategory';
-    description: 'A single node in the APQC Process Classification Framework hierarchy at any level (L1–L5).';
+    description: 'A top-level or nested category within the APQC Process Classification Framework hierarchy.';
     displayName: 'PCF Category';
     icon: {
       type: 'blueprint';
@@ -150,20 +173,27 @@ export interface PcfCategory extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogVersion: $ObjectMetadata.Link<CatalogVersion, false>;
-      processDefinitions: $ObjectMetadata.Link<ProcessDefinition, true>;
-      vendorMappings: $ObjectMetadata.Link<VendorMapping, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      containingVersion: $ObjectMetadata.Link<CatalogVersion, false>;
+      parentCategory: $ObjectMetadata.Link<ProcessDefinition, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,6 +254,18 @@ export interface PcfCategory extends $ObjectTypeDefinition {
        *   display name: 'Level'
        */
       level: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

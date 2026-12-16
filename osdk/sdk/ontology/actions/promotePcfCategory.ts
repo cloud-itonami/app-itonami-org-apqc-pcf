@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promotePcfCategory {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     categoryCode: {
       displayName: 'CategoryCode';
       multiplicity: false;
@@ -71,6 +77,18 @@ export namespace promotePcfCategory {
       nullable: false;
       type: 'integer';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -86,9 +104,11 @@ export namespace promotePcfCategory {
   };
 
   /**
-   * Promote a category to active status and increment its level coverage in the current catalog version.
+   * Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly categoryCode: ActionParam.PrimitiveType<'string'>;
 
     readonly categoryName: ActionParam.PrimitiveType<'string'>;
@@ -109,6 +129,10 @@ export namespace promotePcfCategory {
 
     readonly level: ActionParam.PrimitiveType<'integer'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -117,7 +141,7 @@ export namespace promotePcfCategory {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promote a category to active status and increment its level coverage in the current catalog version.
+     * Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promotePcfCategory.Params,
@@ -132,12 +156,13 @@ export namespace promotePcfCategory {
 }
 
 /**
- * Promote a category to active status and increment its level coverage in the current catalog version.
+ * Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} categoryCode
  * @param {ActionParam.PrimitiveType<"string">} categoryName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
@@ -148,13 +173,15 @@ export namespace promotePcfCategory {
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
  * @param {ActionParam.PrimitiveType<"integer">} level
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promotePcfCategory extends ActionDefinition<promotePcfCategory.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promotePcfCategory';
-    description: 'Promote a category to active status and increment its level coverage in the current catalog version.';
+    description: 'Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes.';
     displayName: 'Promote PCF Category';
     modifiedEntities: {
       PcfCategory: {

@@ -18,31 +18,45 @@ import type {
 
 export namespace CatalogVersion {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'cutAt'
     | 'egressPermitted'
     | 'entityId'
     | 'entryCount'
     | 'executionMode'
     | 'governanceStatus'
     | 'isCurrent'
-    | 'layerCoverage'
-    | 'releasedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'versionLabel';
 
   export interface Links {
     readonly includedCategories: PcfCategory.ObjectSet;
-    readonly verificationRuns: $SingleLinkAccessor<KotobaVerification>;
+    readonly validatedVersion: $SingleLinkAccessor<KotobaVerification>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CutAt'
+     */
+    readonly cutAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +96,15 @@ export namespace CatalogVersion {
     /**
      *   property status: active
      *
-     *   display name: 'LayerCoverage'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly layerCoverage: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReleasedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly releasedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface CatalogVersion extends $ObjectTypeDefinition {
     strictProps: CatalogVersion.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CatalogVersion';
-    description: 'A versioned snapshot of the PCF catalog, tracking release state and layer coverage.';
+    description: 'An immutable snapshot of the PCF catalog at a given release point.';
     displayName: 'Catalog Version';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface CatalogVersion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       includedCategories: $ObjectMetadata.Link<PcfCategory, true>;
-      verificationRuns: $ObjectMetadata.Link<KotobaVerification, false>;
+      validatedVersion: $ObjectMetadata.Link<KotobaVerification, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +178,21 @@ export interface CatalogVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CutAt'
+       */
+      cutAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +232,15 @@ export interface CatalogVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LayerCoverage'
+       *   display name: 'OntologyVerificationState'
        */
-      layerCoverage: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReleasedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      releasedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

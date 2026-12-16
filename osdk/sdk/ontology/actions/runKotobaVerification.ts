@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runKotobaVerification {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checksFailed: {
+      displayName: 'ChecksFailed';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    checksRun: {
+      displayName: 'ChecksRun';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,16 +53,16 @@ export namespace runKotobaVerification {
       nullable: false;
       type: 'string';
     };
-    failureCount: {
-      displayName: 'FailureCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     passed: {
@@ -53,23 +71,17 @@ export namespace runKotobaVerification {
       nullable: false;
       type: 'boolean';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     runTimestamp: {
       displayName: 'RunTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    testCount: {
-      displayName: 'TestCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    triggeredBy: {
-      displayName: 'TriggeredBy';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,15 @@ export namespace runKotobaVerification {
   };
 
   /**
-   * Execute the Kotoba S-form invariant checks against the current catalog and record results.
+   * Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checksFailed?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly checksRun: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,17 +115,15 @@ export namespace runKotobaVerification {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly failureCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly passed: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly runTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly testCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly triggeredBy?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace runKotobaVerification {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute the Kotoba S-form invariant checks against the current catalog and record results.
+     * Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runKotobaVerification.Params,
@@ -132,29 +148,31 @@ export namespace runKotobaVerification {
 }
 
 /**
- * Execute the Kotoba S-form invariant checks against the current catalog and record results.
+ * Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [checksFailed]
+ * @param {ActionParam.PrimitiveType<"integer">} checksRun
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [failureCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"boolean">} passed
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} runTimestamp
- * @param {ActionParam.PrimitiveType<"integer">} testCount
- * @param {ActionParam.PrimitiveType<"string">} [triggeredBy]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runKotobaVerification extends ActionDefinition<runKotobaVerification.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runKotobaVerification';
-    description: 'Execute the Kotoba S-form invariant checks against the current catalog and record results.';
+    description: 'Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record.';
     displayName: 'Run Kotoba Verification';
     modifiedEntities: {
       KotobaVerification: {

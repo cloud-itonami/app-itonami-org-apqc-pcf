@@ -17,24 +17,39 @@ import type {
 
 export namespace CitationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'citationUrl'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fetchVerified'
     | 'governanceStatus'
-    | 'publisher'
-    | 'sourceUrl'
-    | 'title'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceAuthor'
+    | 'sourceTitle'
     | 'updatedAt'
     | 'validationDigest'
     | 'verifiedAt';
 
   export interface Links {
-    readonly citedProcess: $SingleLinkAccessor<ProcessDefinition>;
+    readonly supportingCitations: ProcessDefinition.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CitationUrl'
+     */
+    readonly citationUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,33 +77,39 @@ export namespace CitationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FetchVerified'
-     */
-    readonly fetchVerified: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Publisher'
+     *   display name: 'IsVerified'
      */
-    readonly publisher: $PropType['string'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceAuthor'
+     */
+    readonly sourceAuthor: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceTitle'
+     */
+    readonly sourceTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface CitationRecord extends $ObjectTypeDefinition {
     strictProps: CitationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CitationRecord';
-    description: 'A bibliographic citation backing a PCF category or process definition, with a live-fetch verification gate.';
+    description: 'A bibliographic citation backing a PCF entry, with a URL that must pass live-fetch verification.';
     displayName: 'Citation Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface CitationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      citedProcess: $ObjectMetadata.Link<ProcessDefinition, false>;
+      supportingCitations: $ObjectMetadata.Link<ProcessDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CitationUrl'
+       */
+      citationUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,33 +218,39 @@ export interface CitationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FetchVerified'
-       */
-      fetchVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Publisher'
+       *   display name: 'IsVerified'
        */
-      publisher: $PropertyDef<'string', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'RepositoryAnchorId'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceAuthor'
+       */
+      sourceAuthor: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceTitle'
+       */
+      sourceTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
