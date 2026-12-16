@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-org-apqc-pcf under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objPcfCategory = defineObject({
   apiName: "PcfCategory",
   displayName: "PCF Category",
   pluralDisplayName: "PCF Categorys",
-  description: "A single node in the APQC Process Classification Framework hierarchy at any level (L1–L5).",
+  description: "A top-level or nested category within the APQC Process Classification Framework hierarchy.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -95,34 +139,13 @@ export const objPcfCategory = defineObject({
     level: int(),
     isActive: bool(),
     lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCitationRecord = defineObject({
-  apiName: "CitationRecord",
-  displayName: "Citation Record",
-  pluralDisplayName: "Citation Records",
-  description: "A bibliographic citation backing a PCF category or process definition, with a live-fetch verification gate.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sourceUrl: str(),
-    title: str(),
-    publisher: str(),
-    fetchVerified: bool(),
-    verifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,7 +155,7 @@ export const objProcessDefinition = defineObject({
   apiName: "ProcessDefinition",
   displayName: "Process Definition",
   pluralDisplayName: "Process Definitions",
-  description: "A detailed process description at L3–L5, linked to its parent category and supporting citations.",
+  description: "A leaf-level process entry within the PCF, describing a specific business process at a given level.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -143,10 +166,68 @@ export const objProcessDefinition = defineObject({
     level: int(),
     description: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCitationRecord = defineObject({
+  apiName: "CitationRecord",
+  displayName: "Citation Record",
+  pluralDisplayName: "Citation Records",
+  description: "A bibliographic citation backing a PCF entry, with a URL that must pass live-fetch verification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    citationUrl: str(),
+    sourceTitle: str(),
+    sourceAuthor: str(),
+    isVerified: bool(),
+    verifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objVendorMapping = defineObject({
+  apiName: "VendorMapping",
+  displayName: "Vendor Mapping",
+  pluralDisplayName: "Vendor Mappings",
+  description: "A mapping between an APQC PCF process and a vendor-specific process identifier.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    vendorCode: str(),
+    vendorProcessId: str(),
+    confidenceScore: dbl(),
+    isApproved: bool(),
+    approvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +237,23 @@ export const objCatalogVersion = defineObject({
   apiName: "CatalogVersion",
   displayName: "Catalog Version",
   pluralDisplayName: "Catalog Versions",
-  description: "A versioned snapshot of the PCF catalog, tracking release state and layer coverage.",
+  description: "An immutable snapshot of the PCF catalog at a given release point.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     versionLabel: str(),
-    releasedAt: ts(),
-    layerCoverage: int(),
-    isCurrent: bool(),
+    cutAt: ts(),
     entryCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCurrent: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,9 +261,9 @@ export const objCatalogVersion = defineObject({
 
 export const objKotobaVerification = defineObject({
   apiName: "KotobaVerification",
-  displayName: "Kotoba Verification Run",
-  pluralDisplayName: "Kotoba Verification Runs",
-  description: "A recorded execution of the Kotoba S-form verification pipeline against the catalog.",
+  displayName: "Kotoba Verification",
+  pluralDisplayName: "Kotoba Verifications",
+  description: "A Kotoba S-form verification run against the PCF catalog, producing pass/fail results.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -188,46 +271,24 @@ export const objKotobaVerification = defineObject({
     entityId: str(),
     runTimestamp: ts(),
     passed: bool(),
-    testCount: int(),
-    failureCount: int(),
-    triggeredBy: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    checksRun: int(),
+    checksFailed: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objVendorMapping = defineObject({
-  apiName: "VendorMapping",
-  displayName: "Vendor PCF Mapping",
-  pluralDisplayName: "Vendor PCF Mappings",
-  description: "A mapping record linking an external vendor's process taxonomy to APQC PCF categories.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    vendorCode: str(),
-    vendorProcessCode: str(),
-    vendorProcessName: str(),
-    confidenceScore: dbl(),
-    isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkCategoryContainsProcess = defineLink({
-  apiName: "categoryContainsProcess",
+export const linkProcessDefinitionBelongsToCategory = defineLink({
+  apiName: "processDefinitionBelongsToCategory",
   one: {
-    object: objPcfCategory,
+    object: objProcessDefinition,
     metadata: {
       apiName: "processDefinitions",
       displayName: "processDefinitions",
@@ -236,7 +297,7 @@ export const linkCategoryContainsProcess = defineLink({
     },
   },
   toMany: {
-    object: objProcessDefinition,
+    object: objPcfCategory,
     metadata: {
       apiName: "parentCategory",
       displayName: "parentCategory",
@@ -247,31 +308,54 @@ export const linkCategoryContainsProcess = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProcessCitesSource = defineLink({
-  apiName: "processCitesSource",
+export const linkCitationSupportsProcess = defineLink({
+  apiName: "citationSupportsProcess",
   one: {
-    object: objProcessDefinition,
+    object: objCitationRecord,
     metadata: {
-      apiName: "citations",
-      displayName: "citations",
-      pluralDisplayName: "citations",
+      apiName: "supportingCitations",
+      displayName: "supportingCitations",
+      pluralDisplayName: "supportingCitations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCitationRecord,
+    object: objProcessDefinition,
     metadata: {
-      apiName: "citedProcess",
-      displayName: "citedProcess",
-      pluralDisplayName: "citedProcess",
+      apiName: "supportedProcess",
+      displayName: "supportedProcess",
+      pluralDisplayName: "supportedProcess",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCatalogVersionIncludesCategory = defineLink({
-  apiName: "catalogVersionIncludesCategory",
+export const linkVendorMappingTargetsProcess = defineLink({
+  apiName: "vendorMappingTargetsProcess",
+  one: {
+    object: objVendorMapping,
+    metadata: {
+      apiName: "vendorMappings",
+      displayName: "vendorMappings",
+      pluralDisplayName: "vendorMappings",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProcessDefinition,
+    metadata: {
+      apiName: "mappedProcess",
+      displayName: "mappedProcess",
+      pluralDisplayName: "mappedProcess",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCatalogVersionCoversCategory = defineLink({
+  apiName: "catalogVersionCoversCategory",
   one: {
     object: objCatalogVersion,
     metadata: {
@@ -284,51 +368,19 @@ export const linkCatalogVersionIncludesCategory = defineLink({
   toMany: {
     object: objPcfCategory,
     metadata: {
-      apiName: "catalogVersion",
-      displayName: "catalogVersion",
-      pluralDisplayName: "catalogVersion",
+      apiName: "containingVersion",
+      displayName: "containingVersion",
+      pluralDisplayName: "containingVersion",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkVendorMapsToCategory = defineLink({
-  apiName: "vendorMapsToCategory",
-  one: {
-    object: objVendorMapping,
-    metadata: {
-      apiName: "mappedCategories",
-      displayName: "mappedCategories",
-      pluralDisplayName: "mappedCategories",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPcfCategory,
-    metadata: {
-      apiName: "vendorMappings",
-      displayName: "vendorMappings",
-      pluralDisplayName: "vendorMappings",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkVerificationRunCoversVersion = defineLink({
-  apiName: "verificationRunCoversVersion",
+export const linkKotobaVerificationValidatesVersion = defineLink({
+  apiName: "kotobaVerificationValidatesVersion",
   one: {
     object: objKotobaVerification,
-    metadata: {
-      apiName: "verifiedVersions",
-      displayName: "verifiedVersions",
-      pluralDisplayName: "verifiedVersions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCatalogVersion,
     metadata: {
       apiName: "verificationRuns",
       displayName: "verificationRuns",
@@ -336,14 +388,107 @@ export const linkVerificationRunCoversVersion = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objCatalogVersion,
+    metadata: {
+      apiName: "validatedVersion",
+      displayName: "validatedVersion",
+      pluralDisplayName: "validatedVersion",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "apqcPcfCatalogToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "apqcPcfCatalogGovernedRecords",
+      displayName: "apqcPcfCatalogGovernedRecords",
+      pluralDisplayName: "apqcPcfCatalogGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPcfCategory,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "apqcPcfCatalogToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "apqcPcfCatalogDomainItems",
+      displayName: "apqcPcfCatalogDomainItems",
+      pluralDisplayName: "apqcPcfCatalogDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPcfCategory,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionApproveVendorMapping = defineCreateObjectAction({
+  objectType: objVendorMapping,
+  apiName: "approve-vendor-mapping",
+  displayName: "Approve Vendor Mapping",
+  description: "Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    vendorCode: reqStr(),
+    vendorProcessId: reqStr(),
+    confidenceScore: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCutCatalogVersion = defineCreateObjectAction({
+  objectType: objCatalogVersion,
+  apiName: "cut-catalog-version",
+  displayName: "Cut Catalog Version",
+  description: "Creates a new immutable catalog version snapshot, capturing the current state of all active categories and processes.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    versionLabel: reqStr(),
+    cutAt: reqTs(),
+    entryCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionPromotePcfCategory = defineCreateObjectAction({
   objectType: objPcfCategory,
   apiName: "promote-pcf-category",
   displayName: "Promote PCF Category",
-  description: "Promote a category to active status and increment its level coverage in the current catalog version.",
+  description: "Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -358,55 +503,17 @@ export const actionPromotePcfCategory = defineCreateObjectAction({
   },
 });
 
-export const actionVerifyCitationUrl = defineCreateObjectAction({
-  objectType: objCitationRecord,
-  apiName: "verify-citation-url",
-  displayName: "Verify Citation URL",
-  description: "Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceUrl: reqStr(),
-    title: reqStr(),
-    publisher: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCutCatalogVersion = defineCreateObjectAction({
-  objectType: objCatalogVersion,
-  apiName: "cut-catalog-version",
-  displayName: "Cut Catalog Version",
-  description: "Snapshot the current state of all active PCF categories into a new immutable catalog version.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    versionLabel: reqStr(),
-    releasedAt: reqTs(),
-    layerCoverage: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
 export const actionRunKotobaVerification = defineCreateObjectAction({
   objectType: objKotobaVerification,
   apiName: "run-kotoba-verification",
   displayName: "Run Kotoba Verification",
-  description: "Execute the Kotoba S-form invariant checks against the current catalog and record results.",
+  description: "Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     runTimestamp: reqTs(),
     passed: reqBool(),
-    testCount: reqInt(),
+    checksRun: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,17 +522,17 @@ export const actionRunKotobaVerification = defineCreateObjectAction({
   },
 });
 
-export const actionApproveVendorMapping = defineCreateObjectAction({
-  objectType: objVendorMapping,
-  apiName: "approve-vendor-mapping",
-  displayName: "Approve Vendor Mapping",
-  description: "Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion.",
+export const actionVerifyCitationUrl = defineCreateObjectAction({
+  objectType: objCitationRecord,
+  apiName: "verify-citation-url",
+  displayName: "Verify Citation URL",
+  description: "Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    vendorCode: reqStr(),
-    vendorProcessCode: reqStr(),
-    vendorProcessName: reqStr(),
+    citationUrl: reqStr(),
+    sourceTitle: reqStr(),
+    sourceAuthor: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

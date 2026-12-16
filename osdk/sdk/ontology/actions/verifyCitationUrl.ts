@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyCitationUrl {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    citationUrl: {
+      displayName: 'CitationUrl';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,32 +47,38 @@ export namespace verifyCitationUrl {
       nullable: false;
       type: 'string';
     };
-    fetchVerified: {
-      displayName: 'FetchVerified';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    publisher: {
-      displayName: 'Publisher';
+    isVerified: {
+      displayName: 'IsVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceAuthor: {
+      displayName: 'SourceAuthor';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceUrl: {
-      displayName: 'SourceUrl';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    title: {
-      displayName: 'Title';
+    sourceTitle: {
+      displayName: 'SourceTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,13 @@ export namespace verifyCitationUrl {
   };
 
   /**
-   * Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt.
+   * Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly citationUrl: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,15 +119,17 @@ export namespace verifyCitationUrl {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fetchVerified?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly publisher: ActionParam.PrimitiveType<'string'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceAuthor: ActionParam.PrimitiveType<'string'>;
+
+    readonly sourceTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyCitationUrl {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt.
+     * Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyCitationUrl.Params,
@@ -132,21 +156,24 @@ export namespace verifyCitationUrl {
 }
 
 /**
- * Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt.
+ * Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} citationUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [fetchVerified]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} publisher
- * @param {ActionParam.PrimitiveType<"string">} sourceUrl
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceAuthor
+ * @param {ActionParam.PrimitiveType<"string">} sourceTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
@@ -154,7 +181,7 @@ export namespace verifyCitationUrl {
 export interface verifyCitationUrl extends ActionDefinition<verifyCitationUrl.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyCitationUrl';
-    description: "Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt.";
+    description: 'Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly.';
     displayName: 'Verify Citation URL';
     modifiedEntities: {
       CitationRecord: {

@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CatalogVersion,
   CitationRecord,
+  RepositoryAnchor,
   KotobaVerification,
+  SekaiShushuDomain,
   PcfCategory,
   ProcessDefinition,
   VendorMapping,

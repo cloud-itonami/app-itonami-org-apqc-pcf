@@ -17,24 +17,44 @@ import type {
 
 export namespace KotobaVerification {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'checksFailed'
+    | 'checksRun'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'failureCount'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'passed'
+    | 'repositoryAnchorId'
     | 'runTimestamp'
-    | 'testCount'
-    | 'triggeredBy'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly verifiedVersions: CatalogVersion.ObjectSet;
+    readonly verificationRuns: CatalogVersion.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChecksFailed'
+     */
+    readonly checksFailed: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChecksRun'
+     */
+    readonly checksRun: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +82,15 @@ export namespace KotobaVerification {
     /**
      *   property status: active
      *
-     *   display name: 'FailureCount'
-     */
-    readonly failureCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +100,15 @@ export namespace KotobaVerification {
     /**
      *   property status: active
      *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RunTimestamp'
      */
     readonly runTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TestCount'
-     */
-    readonly testCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TriggeredBy'
-     */
-    readonly triggeredBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +151,8 @@ export interface KotobaVerification extends $ObjectTypeDefinition {
     strictProps: KotobaVerification.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaVerification';
-    description: 'A recorded execution of the Kotoba S-form verification pipeline against the catalog.';
-    displayName: 'Kotoba Verification Run';
+    description: 'A Kotoba S-form verification run against the PCF catalog, producing pass/fail results.';
+    displayName: 'Kotoba Verification';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +160,36 @@ export interface KotobaVerification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      verifiedVersions: $ObjectMetadata.Link<CatalogVersion, true>;
+      verificationRuns: $ObjectMetadata.Link<CatalogVersion, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChecksFailed'
+       */
+      checksFailed: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChecksRun'
+       */
+      checksRun: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +217,15 @@ export interface KotobaVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FailureCount'
-       */
-      failureCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +235,15 @@ export interface KotobaVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RunTimestamp'
        */
       runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TestCount'
-       */
-      testCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TriggeredBy'
-       */
-      triggeredBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

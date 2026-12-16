@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveVendorMapping {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    approvedAt: {
+      displayName: 'ApprovedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     confidenceScore: {
       displayName: 'ConfidenceScore';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
     };
     createdAt: {
@@ -53,6 +65,18 @@ export namespace approveVendorMapping {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -71,14 +95,8 @@ export namespace approveVendorMapping {
       nullable: false;
       type: 'string';
     };
-    vendorProcessCode: {
-      displayName: 'VendorProcessCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    vendorProcessName: {
-      displayName: 'VendorProcessName';
+    vendorProcessId: {
+      displayName: 'VendorProcessId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,14 @@ export namespace approveVendorMapping {
   };
 
   /**
-   * Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion.
+   * Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp.
    */
   export interface Params {
-    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly approvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +125,23 @@ export namespace approveVendorMapping {
 
     readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly vendorCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly vendorProcessCode: ActionParam.PrimitiveType<'string'>;
-
-    readonly vendorProcessName: ActionParam.PrimitiveType<'string'>;
+    readonly vendorProcessId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion.
+     * Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveVendorMapping.Params,
@@ -132,29 +156,32 @@ export namespace approveVendorMapping {
 }
 
 /**
- * Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion.
+ * Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [approvedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} confidenceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} vendorCode
- * @param {ActionParam.PrimitiveType<"string">} vendorProcessCode
- * @param {ActionParam.PrimitiveType<"string">} vendorProcessName
+ * @param {ActionParam.PrimitiveType<"string">} vendorProcessId
  */
 export interface approveVendorMapping extends ActionDefinition<approveVendorMapping.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveVendorMapping';
-    description: 'Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion.';
+    description: 'Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp.';
     displayName: 'Approve Vendor Mapping';
     modifiedEntities: {
       VendorMapping: {

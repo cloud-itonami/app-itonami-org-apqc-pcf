@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PcfCategory } from './PcfCategory.js';
+import type { ProcessDefinition } from './ProcessDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,6 +17,8 @@ import type {
 
 export namespace VendorMapping {
   export type PropertyKeys =
+    | 'approvedAt'
+    | 'canonicalTargetId'
     | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
@@ -24,17 +26,30 @@ export namespace VendorMapping {
     | 'executionMode'
     | 'governanceStatus'
     | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'vendorCode'
-    | 'vendorProcessCode'
-    | 'vendorProcessName';
+    | 'vendorProcessId';
 
   export interface Links {
-    readonly mappedCategories: PcfCategory.ObjectSet;
+    readonly vendorMappings: ProcessDefinition.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ApprovedAt'
+     */
+    readonly approvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,6 +95,18 @@ export namespace VendorMapping {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -98,15 +125,9 @@ export namespace VendorMapping {
     /**
      *   property status: active
      *
-     *   display name: 'VendorProcessCode'
+     *   display name: 'VendorProcessId'
      */
-    readonly vendorProcessCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VendorProcessName'
-     */
-    readonly vendorProcessName: $PropType['string'] | undefined;
+    readonly vendorProcessId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,8 +158,8 @@ export interface VendorMapping extends $ObjectTypeDefinition {
     strictProps: VendorMapping.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VendorMapping';
-    description: "A mapping record linking an external vendor's process taxonomy to APQC PCF categories.";
-    displayName: 'Vendor PCF Mapping';
+    description: 'A mapping between an APQC PCF process and a vendor-specific process identifier.';
+    displayName: 'Vendor Mapping';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +167,30 @@ export interface VendorMapping extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      mappedCategories: $ObjectMetadata.Link<PcfCategory, true>;
+      vendorMappings: $ObjectMetadata.Link<ProcessDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ApprovedAt'
+       */
+      approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,6 +236,18 @@ export interface VendorMapping extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -221,15 +266,9 @@ export interface VendorMapping extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VendorProcessCode'
+       *   display name: 'VendorProcessId'
        */
-      vendorProcessCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VendorProcessName'
-       */
-      vendorProcessName: $PropertyDef<'string', 'nullable', 'single'>;
+      vendorProcessId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.VendorMapping';
     status: 'ACTIVE';

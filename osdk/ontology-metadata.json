@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-vendor-mapping": {
       "apiName": "approve-vendor-mapping",
-      "description": "Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion.",
+      "description": "Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp.",
       "displayName": "Approve Vendor Mapping",
       "operations": [
         {
@@ -11,13 +11,31 @@
         }
       ],
       "parameters": {
+        "approvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ApprovedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "confidenceScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
           "displayName": "ConfidenceScore",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,6 +136,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -145,21 +181,12 @@
           "required": true,
           "typeClasses": []
         },
-        "vendorProcessCode": {
+        "vendorProcessId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "VendorProcessCode",
-          "required": true,
-          "typeClasses": []
-        },
-        "vendorProcessName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VendorProcessName",
+          "displayName": "VendorProcessId",
           "required": true,
           "typeClasses": []
         }
@@ -169,7 +196,7 @@
     },
     "cut-catalog-version": {
       "apiName": "cut-catalog-version",
-      "description": "Snapshot the current state of all active PCF categories into a new immutable catalog version.",
+      "description": "Creates a new immutable catalog version snapshot, capturing the current state of all active categories and processes.",
       "displayName": "Cut Catalog Version",
       "operations": [
         {
@@ -178,12 +205,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "cutAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CutAt",
           "required": true,
           "typeClasses": []
         },
@@ -211,7 +256,7 @@
           },
           "description": "",
           "displayName": "EntryCount",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -285,22 +330,22 @@
           "required": false,
           "typeClasses": []
         },
-        "layerCoverage": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LayerCoverage",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "releasedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReleasedAt",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +381,7 @@
     },
     "promote-pcf-category": {
       "apiName": "promote-pcf-category",
-      "description": "Promote a category to active status and increment its level coverage in the current catalog version.",
+      "description": "Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes.",
       "displayName": "Promote PCF Category",
       "operations": [
         {
@@ -345,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "categoryCode": {
           "dataType": {
             "type": "string"
@@ -479,6 +533,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -503,7 +575,7 @@
     },
     "run-kotoba-verification": {
       "apiName": "run-kotoba-verification",
-      "description": "Execute the Kotoba S-form invariant checks against the current catalog and record results.",
+      "description": "Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record.",
       "displayName": "Run Kotoba Verification",
       "operations": [
         {
@@ -512,6 +584,33 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "checksFailed": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChecksFailed",
+          "required": false,
+          "typeClasses": []
+        },
+        "checksRun": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChecksRun",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -566,15 +665,6 @@
             }
           }
         },
-        "failureCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FailureCount",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -610,6 +700,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "passed": {
           "dataType": {
             "type": "boolean"
@@ -619,6 +718,15 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "runTimestamp": {
           "dataType": {
             "type": "timestamp"
@@ -626,24 +734,6 @@
           "description": "",
           "displayName": "RunTimestamp",
           "required": true,
-          "typeClasses": []
-        },
-        "testCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TestCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "triggeredBy": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TriggeredBy",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +760,7 @@
     },
     "verify-citation-url": {
       "apiName": "verify-citation-url",
-      "description": "Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt.",
+      "description": "Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly.",
       "displayName": "Verify Citation URL",
       "operations": [
         {
@@ -679,6 +769,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "citationUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CitationUrl",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -733,15 +841,6 @@
             }
           }
         },
-        "fetchVerified": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "FetchVerified",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -777,30 +876,48 @@
             }
           }
         },
-        "publisher": {
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Publisher",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceAuthor": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceAuthor",
           "required": true,
           "typeClasses": []
         },
-        "sourceUrl": {
+        "sourceTitle": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUrl",
-          "required": true,
-          "typeClasses": []
-        },
-        "title": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Title",
+          "displayName": "SourceTitle",
           "required": true,
           "typeClasses": []
         },
@@ -838,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-org-apqc-pcf under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CatalogVersion": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -960,16 +1069,16 @@
           "apiName": "includedCategories",
           "cardinality": "MANY",
           "displayName": "includedCategories",
-          "linkTypeRid": "ri.CatalogVersion.catalog-version-includes-category.PcfCategory",
+          "linkTypeRid": "ri.CatalogVersion.catalog-version-covers-category.PcfCategory",
           "objectTypeApiName": "PcfCategory",
           "status": "ACTIVE"
         },
         {
-          "apiName": "verificationRuns",
+          "apiName": "validatedVersion",
           "cardinality": "ONE",
-          "displayName": "verificationRuns",
+          "displayName": "validatedVersion",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaVerification.verification-run-covers-version.CatalogVersion",
+          "linkTypeRid": "ri.KotobaVerification.kotoba-verification-validates-version.CatalogVersion",
           "objectTypeApiName": "KotobaVerification",
           "status": "ACTIVE"
         }
@@ -978,7 +1087,7 @@
         "aliases": [],
         "apiName": "CatalogVersion",
         "datasources": [],
-        "description": "A versioned snapshot of the PCF catalog, tracking release state and layer coverage.",
+        "description": "An immutable snapshot of the PCF catalog at a given release point.",
         "displayName": "Catalog Version",
         "icon": {
           "color": "#2D72D2",
@@ -988,12 +1097,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CatalogVersion.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.CatalogVersion.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cutAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CutAt",
+            "rid": "ri.CatalogVersion.cutAt",
             "status": {
               "type": "active"
             },
@@ -1072,24 +1205,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "layerCoverage": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "LayerCoverage",
-            "rid": "ri.CatalogVersion.layerCoverage",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CatalogVersion.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "releasedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ReleasedAt",
-            "rid": "ri.CatalogVersion.releasedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CatalogVersion.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1142,7 +1275,7 @@
     "CitationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,11 +1284,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "citedProcess",
-          "cardinality": "ONE",
-          "displayName": "citedProcess",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProcessDefinition.process-cites-source.CitationRecord",
+          "apiName": "supportingCitations",
+          "cardinality": "MANY",
+          "displayName": "supportingCitations",
+          "linkTypeRid": "ri.CitationRecord.citation-supports-process.ProcessDefinition",
           "objectTypeApiName": "ProcessDefinition",
           "status": "ACTIVE"
         }
@@ -1164,7 +1296,7 @@
         "aliases": [],
         "apiName": "CitationRecord",
         "datasources": [],
-        "description": "A bibliographic citation backing a PCF category or process definition, with a live-fetch verification gate.",
+        "description": "A bibliographic citation backing a PCF entry, with a URL that must pass live-fetch verification.",
         "displayName": "Citation Record",
         "icon": {
           "color": "#2D72D2",
@@ -1174,6 +1306,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CitationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "citationUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CitationUrl",
+            "rid": "ri.CitationRecord.citationUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1222,18 +1378,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fetchVerified": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "FetchVerified",
-            "rid": "ri.CitationRecord.fetchVerified",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1246,36 +1390,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publisher": {
+          "isVerified": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "Publisher",
-            "rid": "ri.CitationRecord.publisher",
+            "displayName": "IsVerified",
+            "rid": "ri.CitationRecord.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceUrl": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceUrl",
-            "rid": "ri.CitationRecord.sourceUrl",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CitationRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "title": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Title",
-            "rid": "ri.CitationRecord.title",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CitationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceAuthor": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceAuthor",
+            "rid": "ri.CitationRecord.sourceAuthor",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceTitle": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceTitle",
+            "rid": "ri.CitationRecord.sourceTitle",
             "status": {
               "type": "active"
             },
@@ -1328,7 +1496,7 @@
     "KotobaVerification": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1337,10 +1505,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "verifiedVersions",
+          "apiName": "verificationRuns",
           "cardinality": "MANY",
-          "displayName": "verifiedVersions",
-          "linkTypeRid": "ri.KotobaVerification.verification-run-covers-version.CatalogVersion",
+          "displayName": "verificationRuns",
+          "linkTypeRid": "ri.KotobaVerification.kotoba-verification-validates-version.CatalogVersion",
           "objectTypeApiName": "CatalogVersion",
           "status": "ACTIVE"
         }
@@ -1349,8 +1517,8 @@
         "aliases": [],
         "apiName": "KotobaVerification",
         "datasources": [],
-        "description": "A recorded execution of the Kotoba S-form verification pipeline against the catalog.",
-        "displayName": "Kotoba Verification Run",
+        "description": "A Kotoba S-form verification run against the PCF catalog, producing pass/fail results.",
+        "displayName": "Kotoba Verification",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1359,6 +1527,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaVerification.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checksFailed": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChecksFailed",
+            "rid": "ri.KotobaVerification.checksFailed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checksRun": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChecksRun",
+            "rid": "ri.KotobaVerification.checksRun",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1407,24 +1611,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "failureCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FailureCount",
-            "rid": "ri.KotobaVerification.failureCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.KotobaVerification.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaVerification.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1443,36 +1647,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaVerification.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "runTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "RunTimestamp",
             "rid": "ri.KotobaVerification.runTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "testCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "TestCount",
-            "rid": "ri.KotobaVerification.testCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "triggeredBy": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TriggeredBy",
-            "rid": "ri.KotobaVerification.triggeredBy",
             "status": {
               "type": "active"
             },
@@ -1513,7 +1705,7 @@
     "PcfCategory": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1522,29 +1714,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "processDefinitions",
-          "cardinality": "MANY",
-          "displayName": "processDefinitions",
-          "linkTypeRid": "ri.PcfCategory.category-contains-process.ProcessDefinition",
+          "apiName": "parentCategory",
+          "cardinality": "ONE",
+          "displayName": "parentCategory",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProcessDefinition.process-definition-belongs-to-category.PcfCategory",
           "objectTypeApiName": "ProcessDefinition",
           "status": "ACTIVE"
         },
         {
-          "apiName": "catalogVersion",
+          "apiName": "containingVersion",
           "cardinality": "ONE",
-          "displayName": "catalogVersion",
+          "displayName": "containingVersion",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CatalogVersion.catalog-version-includes-category.PcfCategory",
+          "linkTypeRid": "ri.CatalogVersion.catalog-version-covers-category.PcfCategory",
           "objectTypeApiName": "CatalogVersion",
           "status": "ACTIVE"
         },
         {
-          "apiName": "vendorMappings",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "vendorMappings",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VendorMapping.vendor-maps-to-category.PcfCategory",
-          "objectTypeApiName": "VendorMapping",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.apqc-pcf-catalog-to-repository-anchor.PcfCategory",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.apqc-pcf-catalog-to-canonical-parent.PcfCategory",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1552,7 +1754,7 @@
         "aliases": [],
         "apiName": "PcfCategory",
         "datasources": [],
-        "description": "A single node in the APQC Process Classification Framework hierarchy at any level (L1–L5).",
+        "description": "A top-level or nested category within the APQC Process Classification Framework hierarchy.",
         "displayName": "PCF Category",
         "icon": {
           "color": "#2D72D2",
@@ -1562,6 +1764,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PcfCategory.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "categoryCode": {
             "dataType": {
               "type": "string"
@@ -1682,6 +1896,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PcfCategory.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PcfCategory.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1716,7 +1954,7 @@
     "ProcessDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1725,20 +1963,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentCategory",
-          "cardinality": "ONE",
-          "displayName": "parentCategory",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PcfCategory.category-contains-process.ProcessDefinition",
+          "apiName": "processDefinitions",
+          "cardinality": "MANY",
+          "displayName": "processDefinitions",
+          "linkTypeRid": "ri.ProcessDefinition.process-definition-belongs-to-category.PcfCategory",
           "objectTypeApiName": "PcfCategory",
           "status": "ACTIVE"
         },
         {
-          "apiName": "citations",
-          "cardinality": "MANY",
-          "displayName": "citations",
-          "linkTypeRid": "ri.ProcessDefinition.process-cites-source.CitationRecord",
+          "apiName": "supportedProcess",
+          "cardinality": "ONE",
+          "displayName": "supportedProcess",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CitationRecord.citation-supports-process.ProcessDefinition",
           "objectTypeApiName": "CitationRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "mappedProcess",
+          "cardinality": "ONE",
+          "displayName": "mappedProcess",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VendorMapping.vendor-mapping-targets-process.ProcessDefinition",
+          "objectTypeApiName": "VendorMapping",
           "status": "ACTIVE"
         }
       ],
@@ -1746,7 +1993,7 @@
         "aliases": [],
         "apiName": "ProcessDefinition",
         "datasources": [],
-        "description": "A detailed process description at L3–L5, linked to its parent category and supporting citations.",
+        "description": "A leaf-level process entry within the PCF, describing a specific business process at a given level.",
         "displayName": "Process Definition",
         "icon": {
           "color": "#2D72D2",
@@ -1756,6 +2003,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProcessDefinition.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1840,12 +2099,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastModifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModifiedAt",
+            "rid": "ri.ProcessDefinition.lastModifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "level": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "Level",
             "rid": "ri.ProcessDefinition.level",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProcessDefinition.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1870,6 +2153,18 @@
             },
             "displayName": "ProcessName",
             "rid": "ri.ProcessDefinition.processName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProcessDefinition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1910,7 +2205,7 @@
     "VendorMapping": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1919,11 +2214,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "mappedCategories",
+          "apiName": "vendorMappings",
           "cardinality": "MANY",
-          "displayName": "mappedCategories",
-          "linkTypeRid": "ri.VendorMapping.vendor-maps-to-category.PcfCategory",
-          "objectTypeApiName": "PcfCategory",
+          "displayName": "vendorMappings",
+          "linkTypeRid": "ri.VendorMapping.vendor-mapping-targets-process.ProcessDefinition",
+          "objectTypeApiName": "ProcessDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1931,8 +2226,8 @@
         "aliases": [],
         "apiName": "VendorMapping",
         "datasources": [],
-        "description": "A mapping record linking an external vendor's process taxonomy to APQC PCF categories.",
-        "displayName": "Vendor PCF Mapping",
+        "description": "A mapping between an APQC PCF process and a vendor-specific process identifier.",
+        "displayName": "Vendor Mapping",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1941,6 +2236,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "approvedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ApprovedAt",
+            "rid": "ri.VendorMapping.approvedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VendorMapping.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "confidenceScore": {
             "dataType": {
               "type": "double"
@@ -2025,6 +2344,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VendorMapping.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VendorMapping.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2061,24 +2404,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "vendorProcessCode": {
+          "vendorProcessId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "VendorProcessCode",
-            "rid": "ri.VendorMapping.vendorProcessCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "vendorProcessName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VendorProcessName",
-            "rid": "ri.VendorMapping.vendorProcessName",
+            "displayName": "VendorProcessId",
+            "rid": "ri.VendorMapping.vendorProcessId",
             "status": {
               "type": "active"
             },
@@ -2091,54 +2422,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "apqcPcfCatalogGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "apqcPcfCatalogGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.apqc-pcf-catalog-to-repository-anchor.PcfCategory",
+          "objectTypeApiName": "PcfCategory",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "apqcPcfCatalogDomainItems",
+          "cardinality": "MANY",
+          "displayName": "apqcPcfCatalogDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.apqc-pcf-catalog-to-canonical-parent.PcfCategory",
+          "objectTypeApiName": "PcfCategory",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOrgApqcPcf",
-    "description": "Ontology for managing the APQC Process Classification Framework catalog, citations, and Kotoba-verified process hierarchy across L1–L5 layers.",
-    "displayName": "APQC PCF Process Classification Ontology",
+    "description": "Governed ontology for the APQC Process Classification Framework catalog, covering categories, process definitions, citations, vendor mappings, and Kotoba verification artifacts.",
+    "displayName": "APQC PCF Catalog Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-org-apqc-pcf-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

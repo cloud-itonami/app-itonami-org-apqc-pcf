@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-org-apqc-pcf")
   (:iri-base "https://itonami.cloud/ns/apqc-pcf-catalog#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :apqc-pcf-catalog/PcfCategory
     (:extends [:kotoba/Resource])
-    (:implements [:apqc-pcf-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :apqc-pcf-catalog/entityId)
     (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/categoryCode :apqc-pcf-catalog/categoryName :apqc-pcf-catalog/level :apqc-pcf-catalog/isActive :apqc-pcf-catalog/lastModifiedAt])
-    (:invariant "Every PcfCategory at level N must have exactly one parent at level N-1; no orphan nodes are permitted.")
-    (:meaning "Structural integrity of the PCF tree"))
-
-  (class :apqc-pcf-catalog/CitationRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:apqc-pcf-catalog/DomainGovernedArtifact])
-    (:primary-key :apqc-pcf-catalog/entityId)
-    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/sourceUrl :apqc-pcf-catalog/title :apqc-pcf-catalog/publisher :apqc-pcf-catalog/fetchVerified :apqc-pcf-catalog/verifiedAt])
-    (:invariant "A CitationRecord with fetchVerified=false must not be linked to any active ProcessDefinition.")
-    (:meaning "Citation currency enforcement"))
+    (:invariant "Every PcfCategory with level > 1 must have a parentCategory link to a PcfCategory with level = parentLevel - 1.")
+    (:meaning "Structural integrity of the PCF category tree"))
 
   (class :apqc-pcf-catalog/ProcessDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:apqc-pcf-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :apqc-pcf-catalog/entityId)
-    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/processCode :apqc-pcf-catalog/processName :apqc-pcf-catalog/level :apqc-pcf-catalog/description :apqc-pcf-catalog/isActive])
-    (:invariant "Once a CatalogVersion has isCurrent=false, no PcfCategory or ProcessDefinition may be added or removed from its includedCategories.")
-    (:meaning "Catalog version freeze"))
+    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/processCode :apqc-pcf-catalog/processName :apqc-pcf-catalog/level :apqc-pcf-catalog/description :apqc-pcf-catalog/isActive :apqc-pcf-catalog/lastModifiedAt])
+    (:invariant "A CitationRecord with isVerified = true must have a verifiedAt timestamp within the last 90 days; stale citations must be re-verified before")
+    (:meaning "Citation URL liveness gate"))
 
-  (class :apqc-pcf-catalog/CatalogVersion
+  (class :apqc-pcf-catalog/CitationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:apqc-pcf-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :apqc-pcf-catalog/entityId)
-    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/versionLabel :apqc-pcf-catalog/releasedAt :apqc-pcf-catalog/layerCoverage :apqc-pcf-catalog/isCurrent :apqc-pcf-catalog/entryCount])
-    (:invariant "A VendorMapping with confidenceScore below 0.75 must not have isApproved=true.")
-    (:meaning "Quality gate for vendor mappings"))
-
-  (class :apqc-pcf-catalog/KotobaVerification
-    (:extends [:kotoba/Resource])
-    (:implements [:apqc-pcf-catalog/DomainGovernedArtifact])
-    (:primary-key :apqc-pcf-catalog/entityId)
-    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/runTimestamp :apqc-pcf-catalog/passed :apqc-pcf-catalog/testCount :apqc-pcf-catalog/failureCount :apqc-pcf-catalog/triggeredBy])
-    (:invariant "A KotobaVerification with passed=true must have failureCount=0 and testCount>0.")
-    (:meaning "Verification run integrity"))
+    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/citationUrl :apqc-pcf-catalog/sourceTitle :apqc-pcf-catalog/sourceAuthor :apqc-pcf-catalog/isVerified :apqc-pcf-catalog/verifiedAt])
+    (:invariant "A CatalogVersion with isCurrent = false must not have any new links created to its includedCategories after cutAt.")
+    (:meaning "Catalog version immutability"))
 
   (class :apqc-pcf-catalog/VendorMapping
     (:extends [:kotoba/Resource])
-    (:implements [:apqc-pcf-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :apqc-pcf-catalog/entityId)
-    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/vendorCode :apqc-pcf-catalog/vendorProcessCode :apqc-pcf-catalog/vendorProcessName :apqc-pcf-catalog/confidenceScore :apqc-pcf-catalog/isApproved])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A mapping record linking an external vendor's process taxonomy to APQC PCF categories."))
+    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/vendorCode :apqc-pcf-catalog/vendorProcessId :apqc-pcf-catalog/confidenceScore :apqc-pcf-catalog/isApproved :apqc-pcf-catalog/approvedAt])
+    (:invariant "A VendorMapping with isApproved = true must have a confidenceScore >= 0.85 and a non-null approvedAt timestamp.")
+    (:meaning "Vendor mapping approval gate"))
 
-  (relation :apqc-pcf-catalog/categoryContainsProcess
-    (:from :apqc-pcf-catalog/PcfCategory)
+  (class :apqc-pcf-catalog/CatalogVersion
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :apqc-pcf-catalog/entityId)
+    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/versionLabel :apqc-pcf-catalog/cutAt :apqc-pcf-catalog/entryCount :apqc-pcf-catalog/isCurrent])
+    (:invariant "A KotobaVerification record's validationDigest must match the SHA-256 digest of the CatalogVersion it validated at the time of the run.")
+    (:meaning "Verification digest binding"))
+
+  (class :apqc-pcf-catalog/KotobaVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :apqc-pcf-catalog/entityId)
+    (:required [:apqc-pcf-catalog/entityId :apqc-pcf-catalog/runTimestamp :apqc-pcf-catalog/passed :apqc-pcf-catalog/checksRun :apqc-pcf-catalog/checksFailed])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A Kotoba S-form verification run against the PCF catalog, producing pass/fail results."))
+
+  (relation :apqc-pcf-catalog/processDefinitionBelongsToCategory
+    (:from :apqc-pcf-catalog/ProcessDefinition)
+    (:to :apqc-pcf-catalog/PcfCategory)
+    (:foreign-key :apqc-pcf-catalog/entityId))
+
+  (relation :apqc-pcf-catalog/citationSupportsProcess
+    (:from :apqc-pcf-catalog/CitationRecord)
     (:to :apqc-pcf-catalog/ProcessDefinition)
     (:foreign-key :apqc-pcf-catalog/entityId))
 
-  (relation :apqc-pcf-catalog/processCitesSource
-    (:from :apqc-pcf-catalog/ProcessDefinition)
-    (:to :apqc-pcf-catalog/CitationRecord)
+  (relation :apqc-pcf-catalog/vendorMappingTargetsProcess
+    (:from :apqc-pcf-catalog/VendorMapping)
+    (:to :apqc-pcf-catalog/ProcessDefinition)
     (:foreign-key :apqc-pcf-catalog/entityId))
 
-  (relation :apqc-pcf-catalog/catalogVersionIncludesCategory
+  (relation :apqc-pcf-catalog/catalogVersionCoversCategory
     (:from :apqc-pcf-catalog/CatalogVersion)
     (:to :apqc-pcf-catalog/PcfCategory)
     (:foreign-key :apqc-pcf-catalog/entityId))
 
-  (relation :apqc-pcf-catalog/vendorMapsToCategory
-    (:from :apqc-pcf-catalog/VendorMapping)
-    (:to :apqc-pcf-catalog/PcfCategory)
-    (:foreign-key :apqc-pcf-catalog/entityId))
-
-  (relation :apqc-pcf-catalog/verificationRunCoversVersion
+  (relation :apqc-pcf-catalog/kotobaVerificationValidatesVersion
     (:from :apqc-pcf-catalog/KotobaVerification)
     (:to :apqc-pcf-catalog/CatalogVersion)
     (:foreign-key :apqc-pcf-catalog/entityId))
 
-  (action :apqc-pcf-catalog/promote-pcf-category
-    (:target :apqc-pcf-catalog/PcfCategory)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Promote a category to active status and increment its level coverage in the current catalog version."))
+  (cross-relation :apqc-pcf-catalog/apqcPcfCatalogToRepositoryAnchor
+    (:from :apqc-pcf-catalog/PcfCategory)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :apqc-pcf-catalog/repositoryAnchorId))
 
-  (action :apqc-pcf-catalog/verify-citation-url
-    (:target :apqc-pcf-catalog/CitationRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Trigger a live-fetch gate against the citation's sourceUrl and update fetchVerified and verifiedAt."))
-
-  (action :apqc-pcf-catalog/cut-catalog-version
-    (:target :apqc-pcf-catalog/CatalogVersion)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Snapshot the current state of all active PCF categories into a new immutable catalog version."))
-
-  (action :apqc-pcf-catalog/run-kotoba-verification
-    (:target :apqc-pcf-catalog/KotobaVerification)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Execute the Kotoba S-form invariant checks against the current catalog and record results."))
+  (cross-relation :apqc-pcf-catalog/apqcPcfCatalogToCanonicalParent
+    (:from :apqc-pcf-catalog/PcfCategory)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :apqc-pcf-catalog/canonicalTargetId))
 
   (action :apqc-pcf-catalog/approve-vendor-mapping
     (:target :apqc-pcf-catalog/VendorMapping)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a vendor-to-APQC process mapping as reviewed and approved for inclusion."))
+    (:meaning "Marks a vendor mapping as approved, setting isApproved to true and recording the approval timestamp."))
+
+  (action :apqc-pcf-catalog/cut-catalog-version
+    (:target :apqc-pcf-catalog/CatalogVersion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new immutable catalog version snapshot, capturing the current state of all active categories and processes."))
+
+  (action :apqc-pcf-catalog/promote-pcf-category
+    (:target :apqc-pcf-catalog/PcfCategory)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a category to the next level in the PCF hierarchy, updating its level property and reassigning child processes."))
+
+  (action :apqc-pcf-catalog/run-kotoba-verification
+    (:target :apqc-pcf-catalog/KotobaVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a Kotoba S-form verification run against the current catalog version, producing a new KotobaVerification record."))
+
+  (action :apqc-pcf-catalog/verify-citation-url
+    (:target :apqc-pcf-catalog/CitationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Performs a live HTTP fetch against the citation URL and updates isVerified and verifiedAt accordingly."))
 
 )
